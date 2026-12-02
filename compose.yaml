@@ -1,0 +1,45 @@
+services:
+  database:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: oncall
+      POSTGRES_DB: oncall
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}
+    volumes:
+      - oncall-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U oncall -d oncall"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  gateway:
+    build:
+      context: .
+      dockerfile: services/incident-gateway/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://oncall:${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}@database:5432/oncall
+      GC_PROJECT_KEY: ${GC_PROJECT_KEY:-}
+    depends_on:
+      database:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://oncall:${DATABASE_PASSWORD:?Set DATABASE_PASSWORD in .env}@database:5432/oncall
+      OPERATOR_PASSWORD: ${OPERATOR_PASSWORD:?Set OPERATOR_PASSWORD in .env}
+      SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET in .env}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4.1}
+      GC_MCP_URL: http://gateway:8081/mcp
+      MCP_ALLOW_PRIVATE_HTTP: "true"
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+      gateway:
+        condition: service_started
+volumes:
+  oncall-data:
