@@ -1,0 +1,65 @@
+{
+  "incident": {
+    "id": "inc-checkout-001",
+    "service": "checkout-service",
+    "severity": "high",
+    "status": "investigating",
+    "summary": "Synthetic incident: elevated checkout 5xx responses began shortly after a deployment; the root cause is not yet proven.",
+    "isSynthetic": true,
+    "createdAt": "2026-12-02T08:55:00.000Z"
+  },
+  "evidence": [
+    {
+      "id": "ev-checkout-alert-001",
+      "incidentId": "inc-checkout-001",
+      "kind": "alert",
+      "source": "synthetic monitoring alert",
+      "occurredAt": "2026-12-02T09:00:00.000Z",
+      "content": "Synthetic alert: checkout-service 5xx rate exceeded 8% for five minutes; normal baseline is below 1%.",
+      "isSynthetic": true
+    },
+    {
+      "id": "ev-checkout-deploy-001",
+      "incidentId": "inc-checkout-001",
+      "kind": "deployment",
+      "source": "synthetic deployment record",
+      "occurredAt": "2026-12-02T08:48:00.000Z",
+      "content": "Synthetic deployment checkout-service v2.14.0 completed. The release notes mention a payment retry policy change; no rollback has been performed.",
+      "isSynthetic": true
+    },
+    {
+      "id": "ev-checkout-log-001",
+      "incidentId": "inc-checkout-001",
+      "kind": "log",
+      "source": "synthetic checkout application log",
+      "occurredAt": "2026-12-02T09:02:00.000Z",
+      "content": "Synthetic bounded excerpt: POST /checkout returned 502 after payment-provider request timed out at 2.0s. Request identifiers and customer data are omitted.",
+      "isSynthetic": true
+    },
+    {
+      "id": "ev-checkout-metric-001",
+      "incidentId": "inc-checkout-001",
+      "kind": "metric",
+      "source": "synthetic service metrics",
+      "occurredAt": "2026-12-02T09:04:00.000Z",
+      "content": "Synthetic metric snapshot: payment-provider timeout count rose with checkout 5xx responses; queue depth remains within its usual range. Correlation does not establish causation.",
+      "isSynthetic": true
+    },
+    {
+      "id": "ev-checkout-unrelated-001",
+      "incidentId": "inc-checkout-001",
+      "kind": "event",
+      "source": "synthetic catalog service event",
+      "occurredAt": "2026-12-02T08:56:00.000Z",
+      "content": "Synthetic unrelated event: catalog-service refreshed a product cache; no observed checkout dependency is recorded.",
+      "isSynthetic": true
+    }
+  ],
+  "runbook": {
+    "id": "rb-checkout-001",
+    "service": "checkout-service",
+    "version": 1,
+    "content": "Synthetic runbook v1.\n1. Confirm the alert window and compare 5xx rate with the baseline.\n2. Correlate recent deployments with bounded logs and dependency metrics; treat correlation as a hypothesis, not proof.\n3. Preserve evidence IDs and state uncertainty. Check payment-provider health before recommending a simulated rollout pause or rollback preparation.\n4. A human incident lead must review and explicitly approve any simulated action. This runbook performs no production changes.",
+    "isSynthetic": true
+  }
+}
