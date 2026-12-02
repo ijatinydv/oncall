@@ -1,0 +1,11 @@
+.git
+.hoplite
+.graftcode
+**/node_modules
+**/.next
+**/.local
+.env
+.env.*
+**/.env
+**/.env.*
+coverage
