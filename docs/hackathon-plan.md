@@ -1,6 +1,6 @@
 # Oncall: hackathon product and engineering plan
 
-**Status:** proposed design, not an implementation. The repository currently contains no application. The priority is a working, demonstrable PS11 submission, not a concept deck. No result or hackathon win is guaranteed.
+**Status:** original approved product plan. The implementation has since chosen the OpenAI Agents SDK’s built-in local MCP client instead of a provider-hosted remote MCP connection; see [architecture](architecture.md) and the README for the current design and verified setup. No result or hackathon win is guaranteed.
 
 ## 1. What the brief actually requires
 
@@ -30,8 +30,8 @@ The attached Build with GraftCode guide (pages 1–4) asks participants to selec
 Engineer ── browser ──> Next.js app/server ──> PostgreSQL (incident read model,
                           │                       draft state, audit trail)
                           │
-                          └──> agent / OpenAI Responses API
-                                   │ discovers + calls tools via MCP
+                          └──> OpenAI Agents SDK + model provider
+                                   │ SDK discovers + calls tools via MCP
                                    ▼
                          Graftcode Gateway /mcp
                                    │ automatically exposes static methods
@@ -44,7 +44,7 @@ Engineer ── explicit approve/reject ──> authenticated app server
 
 **Planned stack:** TypeScript with Next.js/React for the workspace and its server; a small JavaScript-compatible backend module for Gateway; PostgreSQL for a durable local/deployed store; an MCP-capable model provider using the OpenAI Responses API as the initial choice; Docker Compose for repeatable local services; a TypeScript test runner and Playwright for end-to-end browser checks. Choose concrete package versions only after the Gateway compatibility spike. Graftcode's JavaScript quick start shows CommonJS exports and static methods; do not assume arbitrary TypeScript signatures or native Node dependencies will work inside its runtime. Compile the Gateway entry to a verified compatible format and prove the actual deployed version early.
 
-**Track-critical path:** The model calls the Gateway-generated `/mcp` endpoint directly; there are no handwritten MCP servers, per-tool wrappers, or agent-to-domain REST shims. The UI server may serve its own page data and handle human approval, but it is not a replacement tool layer for the agent. The first spike must inspect Vision, list tools with a real MCP client, and prove one read and one harmless draft creation against the live Gateway. The OpenAI remote MCP endpoint must be reachable by the provider and support a compatible transport; a private tunnel or a securely authenticated HTTPS ingress may be needed. Establish the supported path with the actual Gateway and provider before building around it.
+**Track-critical path:** The OpenAI Agents SDK connects to the Gateway-generated `/mcp` endpoint and invokes discovered tools; there are no handwritten MCP servers, per-tool wrappers, or agent-to-domain REST shims. The UI server may serve its own page data and handle human approval, but it is not a replacement tool layer for the agent. The first spike must inspect Vision, list tools with a real MCP client, and prove one read and one harmless draft creation against the live Gateway. The OpenAI remote MCP endpoint must be reachable by the provider and support a compatible transport; a private tunnel or a securely authenticated HTTPS ingress may be needed. Establish the supported path with the actual Gateway and provider before building around it.
 
 **Backend tool surface:** Public static methods belong to a narrowly scoped exported service; domain implementation and administrative functions remain private/not exposed. Initial candidates, subject to Gateway signature discovery:
 
