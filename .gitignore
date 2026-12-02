@@ -5,3 +5,8 @@ node_modules/
 .next/
 dist/
 coverage/
+
+.graftcode/
+*.tsbuildinfo
+test-results/
+playwright-report/
