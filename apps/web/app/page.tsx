@@ -149,6 +149,14 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
+// inline citations keep findings connected to their visible evidence sources
+function renderCitedText(text: string) {
+  return text.split(/(\[\[evidence:[A-Za-z0-9._:-]+\]\])/g).map((part, index) => {
+    const citation = /^\[\[evidence:([A-Za-z0-9._:-]+)\]\]$/.exec(part);
+    return citation ? <a href={`#evidence-${encodeURIComponent(citation[1])}`} key={`${citation[1]}-${index}`}>[{citation[1]}]</a> : part;
+  });
+}
+
 // timestamps use a consistent readable format while preserving unknown values
 function formatDate(value?: string) {
   if (!value) return "Time not provided";
@@ -477,7 +485,7 @@ export default function HomePage() {
                 {answer ? (
                   <div className="answer-card" aria-live="polite">
                     <div className="answer-heading"><span className="answer-mark">↳</span><strong>Investigation response</strong><span>{answer.toolCalls?.length ?? 0} tool calls</span></div>
-                    <p className="answer-text">{answer.answer}</p>
+                    <p className="answer-text">{renderCitedText(answer.answer)}</p>
                     {answer.citations?.length ? (
                       <div className="citation-list" aria-label="Evidence citations">
                         <span className="sub-label">CITED EVIDENCE</span>
@@ -515,6 +523,12 @@ export default function HomePage() {
                       }
                       setAnswer(result);
                       setQuestion("");
+                      try {
+                        const updated = await requestJson<IncidentDetails>(`/api/incidents/${encodeURIComponent(selectedId)}`);
+                        setDetail((current) => current?.incident.id === selectedId ? updated : current);
+                      } catch {
+                        setInvestigationError("The investigation completed, but the incident could not be refreshed. Retry the incident view to see any proposed action.");
+                      }
                     } catch (error) {
                       if (error instanceof Error && "status" in error && error.status === 401) {
                         setAuthRequired(true);
