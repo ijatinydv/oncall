@@ -72,3 +72,20 @@ test('an operator can reject a proposed action', async ({ page }) => {
   await expect(proposal).toContainText(/rejected/i);
   await expect(page.getByText('proposal_rejected').first()).toBeVisible();
 });
+
+// the room refreshes persistent proposals after an investigation without requiring navigation
+test('a completed investigation refreshes newly created proposals', async ({ page }) => {
+  if (!password) throw new Error('OPERATOR_PASSWORD is required for browser tests');
+  await page.goto('/');
+  await page.getByLabel('Operator password').fill(password);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByRole('heading', { name: 'checkout-service incident' })).toBeVisible();
+  const { marker } = await createDraft();
+  await page.route('**/api/incidents/*/investigate', async (route) => {
+    await route.fulfill({ json: { answer: 'A reviewable draft was created.', toolCalls: [{ name: 'proposeIncidentAction', status: 'completed' }] } });
+  });
+  await page.getByLabel('Ask a question about this incident').fill('What should we do next?');
+  await page.getByRole('button', { name: 'Investigate' }).click();
+  await expect(page.getByText('A reviewable draft was created.')).toBeVisible();
+  await expect(page.locator('article').filter({ hasText: marker })).toBeVisible();
+});

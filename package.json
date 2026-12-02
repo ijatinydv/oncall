@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit -p apps/web/tsconfig.json",
     "test": "node --test packages/domain/*.test.js services/incident-gateway/test/*.test.js && node --experimental-strip-types --test apps/web/lib/agent.test.ts",
     "test:e2e": "playwright test",
-    "db:init": "node scripts/init-db.cjs"
+    "db:init": "node scripts/init-db.cjs",
+    "db:reset": "node scripts/reset-demo.cjs"
   },
   "dependencies": {
     "@openai/agents": "0.23.1",
@@ -28,7 +29,7 @@
     "typescript": "^5.9.2"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18.0"
   },
   "overrides": {
     "tar": "8.0.5"

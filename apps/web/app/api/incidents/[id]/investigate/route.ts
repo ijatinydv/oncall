@@ -19,7 +19,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     const result = await investigateIncident({ incidentId: id, question, evidence: evidence.map((item) => ({ ...item })), signal: request.signal });
     return privateJson(result);
   } catch (error) {
-    if (error instanceof Error && /^(Missing server configuration:|MCP_AUTH_TOKEN is required|GC_MCP_URL must|The OpenAI Responses API|The investigation question|Evidence |Each evidence|Evidence IDs)/.test(error.message)) {
+    if (error instanceof Error && /^(Missing server configuration:|MCP_AUTH_TOKEN is required|GC_MCP_URL must|The OpenAI Responses API|The incident investigation|The incident MCP|The Agents SDK|The investigation question|Evidence |Each evidence|Evidence IDs)/.test(error.message)) {
       return privateJson({ error: error.message }, 503);
     }
     const safe = publicError(error);
