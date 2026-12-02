@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1020" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">Oncall PS11 architecture and trust boundaries</title>
+  <desc id="diagram-description">An operator uses the browser and authenticated Next.js server. The OpenAI Agents SDK in Next.js exchanges requests with an OpenAI model and separately calls the private GraftCode Gateway MCP endpoint. The Gateway exposes allowlisted static methods through the domain module to shared PostgreSQL. Human approval bypasses the Gateway and goes through Next.js to record a simulated action and audit event. No production infrastructure is changed.</desc>
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#276348"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9a6a1f"/>
+    </marker>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#52665b"/>
+    </marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .title { fill: #172c22; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+      .subtitle { fill: #53645a; font-size: 15px; }
+      .eyebrow { fill: #64766b; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
+      .card { fill: #ffffff; stroke: #d8e2da; stroke-width: 1.5; }
+      .card-title { fill: #1d3528; font-size: 20px; font-weight: 700; }
+      .body { fill: #3e5146; font-size: 13px; }
+      .small { fill: #617267; font-size: 11px; }
+      .strong { fill: #263d30; font-size: 13px; font-weight: 650; }
+      .line { stroke: #e2e9e3; stroke-width: 1; }
+      .edge { fill: none; stroke: #276348; stroke-width: 2.5; marker-start: url(#arrow-green); marker-end: url(#arrow-green); }
+      .edge-one { fill: none; stroke: #276348; stroke-width: 2.5; marker-end: url(#arrow-green); }
+      .edge-amber { fill: none; stroke: #9a6a1f; stroke-width: 2.5; marker-end: url(#arrow-amber); }
+      .edge-domain { fill: none; stroke: #52665b; stroke-width: 2.5; marker-end: url(#arrow-ink); }
+      .edge-dashed { stroke-dasharray: 7 5; }
+      .label { fill: #ffffff; stroke: #d8e2da; stroke-width: 1; }
+      .label-text { fill: #42584b; font-size: 10px; font-weight: 650; }
+      .flow-title { fill: #64766b; font-size: 10px; font-weight: 700; letter-spacing: 1.1px; }
+      .flow-num { fill: #ffffff; font-size: 11px; font-weight: 700; text-anchor: middle; }
+      .flow-head { fill: #253c30; font-size: 12px; font-weight: 700; }
+      .flow-copy { fill: #607166; font-size: 10px; }
+    </style>
+  </defs>
+
+  <rect width="1520" height="1020" fill="#f5f7f4"/>
+
+  <text x="60" y="61" class="title">Oncall PS11 | Architecture &amp; trust boundaries</text>
+  <text x="60" y="91" class="subtitle">Evidence-backed incident investigation with a human-reviewed, simulated action path.</text>
+  <rect x="1115" y="39" width="345" height="34" rx="17" fill="#e8f1ea" stroke="#c9dccd"/>
+  <circle cx="1134" cy="56" r="4" fill="#276348"/>
+  <text x="1147" y="60" fill="#28553d" font-size="10" font-weight="700" letter-spacing="0.7">PRIVATE MCP · SYNTHETIC DATA · NO PROD ACTIONS</text>
+
+  <path d="M 320 361 H 390" class="edge"/>
+  <path d="M 320 522 H 390" class="edge-amber"/>
+  <path d="M 850 510 H 920 V 267 H 970" class="edge"/>
+  <path d="M 850 584 H 970" class="edge edge-dashed"/>
+  <path d="M 640 665 V 745" class="edge-domain"/>
+  <path d="M 825 665 V 745" class="edge-amber"/>
+  <path d="M 1215 665 V 708 H 870 V 745" class="edge-domain"/>
+  <path d="M 885 802 H 965" class="edge-domain"/>
+
+  <rect x="60" y="250" width="260" height="395" rx="18" class="card"/>
+  <rect x="60" y="250" width="260" height="7" rx="4" fill="#8db79b"/>
+  <text x="82" y="286" class="eyebrow">OPERATOR SURFACE</text>
+  <text x="82" y="319" class="card-title">Browser + operator</text>
+  <text x="82" y="357" class="body">Ask about one incident</text>
+  <circle cx="84" cy="383" r="3" fill="#6a9a78"/>
+  <text x="96" y="387" class="body">Review evidence and draft</text>
+  <circle cx="84" cy="414" r="3" fill="#6a9a78"/>
+  <text x="96" y="418" class="body">Approve or reject as a human</text>
+  <line x1="82" y1="449" x2="298" y2="449" class="line"/>
+  <rect x="82" y="469" width="216" height="67" rx="11" fill="#f1f6f2"/>
+  <text x="98" y="493" class="strong">Signed operator session</text>
+  <text x="98" y="514" class="small">Same-origin checks on writes</text>
+  <text x="82" y="579" class="small">The operator—not the agent—</text>
+  <text x="82" y="597" class="small">makes the final decision.</text>
+
+  <rect x="390" y="185" width="500" height="480" rx="18" class="card"/>
+  <rect x="390" y="185" width="500" height="7" rx="4" fill="#276348"/>
+  <text x="418" y="222" class="eyebrow">APPLICATION SERVER</text>
+  <text x="418" y="254" class="card-title">Next.js web server</text>
+  <text x="418" y="281" class="body">Session-gated APIs · incident room · domain access</text>
+  <rect x="418" y="302" width="444" height="86" rx="12" fill="#f7f9f7" stroke="#e0e8e1"/>
+  <text x="436" y="329" class="strong">Incident room and API routes</text>
+  <text x="436" y="351" class="small">Read evidence, runbooks, proposals and audit history</text>
+  <text x="436" y="370" class="small">Investigation and human decisions stay server-side</text>
+  <text x="418" y="425" class="eyebrow">INVESTIGATION WORKER</text>
+  <rect x="418" y="442" width="444" height="190" rx="14" fill="#edf5ef" stroke="#c8dccd" stroke-width="1.5"/>
+  <text x="440" y="476" class="card-title" font-size="17">OpenAI Agents SDK</text>
+  <text x="440" y="499" class="body">MCP client orchestrates the tool loop</text>
+  <line x1="440" y1="517" x2="840" y2="517" stroke="#d1e2d5" stroke-width="1"/>
+  <text x="440" y="543" class="strong">Incident-scoped, allowlisted calls</text>
+  <text x="440" y="565" class="small">Bounded evidence · checked citations · draft only</text>
+  <rect x="440" y="581" width="196" height="30" rx="15" fill="#ffffff" stroke="#d8e5da"/>
+  <text x="455" y="600" class="small">2  Model request / reply</text>
+  <rect x="647" y="581" width="197" height="30" rx="15" fill="#ffffff" stroke="#d8e5da"/>
+  <text x="662" y="600" class="small">3  Private MCP tool calls</text>
+
+  <rect x="970" y="170" width="490" height="180" rx="18" class="card"/>
+  <rect x="970" y="170" width="7" height="180" rx="4" fill="#83928a"/>
+  <text x="997" y="205" class="eyebrow">MODEL PROVIDER</text>
+  <text x="997" y="238" class="card-title">OpenAI model</text>
+  <text x="997" y="268" class="body">Returns answer text and evidence citations</text>
+  <text x="997" y="294" class="small">Called by the SDK; it has no direct MCP connection.</text>
+  <rect x="997" y="310" width="202" height="25" rx="12" fill="#f0f3f1"/>
+  <text x="1010" y="327" class="small">External model API</text>
+
+  <rect x="970" y="395" width="490" height="270" rx="18" class="card"/>
+  <rect x="970" y="395" width="7" height="270" rx="4" fill="#276348"/>
+  <text x="997" y="431" class="eyebrow">GRAFTCODE GATEWAY</text>
+  <text x="997" y="464" class="card-title">Private MCP endpoint</text>
+  <rect x="1269" y="438" width="161" height="30" rx="15" fill="#e8f1ea"/>
+  <text x="1284" y="458" fill="#28553d" font-size="12" font-weight="700">/mcp</text>
+  <text x="997" y="493" class="body">Auto-exposes allowlisted static methods</text>
+  <text x="997" y="520" class="small">Incident, evidence and runbook reads</text>
+  <text x="997" y="542" class="small">Draft proposal creation with domain validation</text>
+  <line x1="997" y1="561" x2="1432" y2="561" class="line"/>
+  <rect x="997" y="579" width="405" height="48" rx="10" fill="#f7f9f7"/>
+  <text x="1013" y="600" class="strong">No approval, reset or arbitrary commands</text>
+  <text x="1013" y="618" class="small">Only the server-side SDK connects to this endpoint.</text>
+
+  <rect x="430" y="745" width="455" height="110" rx="16" fill="#f0f5f1" stroke="#cbdacf" stroke-width="1.5"/>
+  <text x="452" y="777" class="eyebrow">SHARED DOMAIN BOUNDARY</text>
+  <text x="452" y="806" class="card-title" font-size="18">@oncall/domain</text>
+  <text x="452" y="833" class="small">Validates drafts; records decisions and audit atomically</text>
+
+  <rect x="965" y="745" width="495" height="110" rx="16" class="card"/>
+  <text x="988" y="777" class="eyebrow">SHARED PERSISTENCE</text>
+  <text x="988" y="806" class="card-title" font-size="18">PostgreSQL</text>
+  <text x="988" y="833" class="small">Incidents · evidence · runbooks · proposals · audit · simulated actions</text>
+
+  <rect x="300" y="327" width="110" height="22" rx="11" class="label"/>
+  <text x="312" y="342" class="label-text">1  Ask ↔ room state</text>
+  <rect x="300" y="488" width="110" height="22" rx="11" fill="#fffaf0" stroke="#ead8b8"/>
+  <text x="310" y="503" fill="#845a1b" font-size="9" font-weight="700">5  Human decision</text>
+  <rect x="876" y="372" width="111" height="23" rx="11" class="label"/>
+  <text x="887" y="387" class="label-text">2  SDK ↔ model</text>
+  <rect x="864" y="548" width="103" height="23" rx="11" class="label"/>
+  <text x="874" y="563" class="label-text">3  SDK ↔ /mcp</text>
+  <rect x="651" y="680" width="83" height="21" rx="10" class="label"/>
+  <text x="662" y="694" class="label-text">4  room reads</text>
+  <rect x="834" y="680" width="116" height="21" rx="10" fill="#fffaf0" stroke="#ead8b8"/>
+  <text x="844" y="694" fill="#845a1b" font-size="9" font-weight="700">5  decision write</text>
+  <rect x="1081" y="681" width="123" height="21" rx="10" class="label"/>
+  <text x="1091" y="695" class="label-text">4  draft via domain</text>
+  <rect x="885" y="777" width="80" height="21" rx="10" class="label"/>
+  <text x="895" y="791" class="label-text">persist state</text>
+
+  <rect x="60" y="880" width="1400" height="72" rx="15" fill="#ffffff" stroke="#d8e2da" stroke-width="1.5"/>
+  <text x="82" y="902" class="flow-title">THE SHORT PATH</text>
+  <line x1="354" y1="912" x2="354" y2="938" class="line"/>
+  <line x1="622" y1="912" x2="622" y2="938" class="line"/>
+  <line x1="890" y1="912" x2="890" y2="938" class="line"/>
+  <line x1="1158" y1="912" x2="1158" y2="938" class="line"/>
+  <circle cx="97" cy="927" r="11" fill="#276348"/><text x="97" y="931" class="flow-num">1</text>
+  <text x="116" y="924" class="flow-head">Ask</text><text x="116" y="941" class="flow-copy">Browser → Next.js</text>
+  <circle cx="374" cy="927" r="11" fill="#52665b"/><text x="374" y="931" class="flow-num">2</text>
+  <text x="393" y="924" class="flow-head">Reason</text><text x="393" y="941" class="flow-copy">SDK ↔ model</text>
+  <circle cx="642" cy="927" r="11" fill="#276348"/><text x="642" y="931" class="flow-num">3</text>
+  <text x="661" y="924" class="flow-head">Use tools</text><text x="661" y="941" class="flow-copy">SDK ↔ private Gateway /mcp</text>
+  <circle cx="910" cy="927" r="11" fill="#52665b"/><text x="910" y="931" class="flow-num">4</text>
+  <text x="929" y="924" class="flow-head">Persist</text><text x="929" y="941" class="flow-copy">Domain ↔ shared PostgreSQL</text>
+  <circle cx="1178" cy="927" r="11" fill="#9a6a1f"/><text x="1178" y="931" class="flow-num">5</text>
+  <text x="1197" y="924" class="flow-head">Human decides</text><text x="1197" y="941" class="flow-copy">Next.js records simulated result + audit</text>
+
+  <rect x="60" y="969" width="1400" height="35" rx="10" fill="#edf3ee"/>
+  <text x="80" y="991" fill="#345541" font-size="12" font-weight="650">Safety boundary:</text>
+  <text x="190" y="991" fill="#53665a" font-size="12">an approved action is a simulated database record only; no production infrastructure is changed.</text>
+</svg>
