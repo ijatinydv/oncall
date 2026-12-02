@@ -92,7 +92,6 @@ type InvestigationResult = {
   answer: string;
   citations?: Citation[];
   toolCalls?: ToolCall[];
-  proposal?: Proposal;
 };
 
 // action labels make safe proposal types legible without exposing internal identifiers
@@ -147,6 +146,14 @@ async function requestJson<T>(url: string, init: RequestInit = {}): Promise<T> {
   }
 
   return body as T;
+}
+
+// inline citations keep findings connected to their visible evidence sources
+function renderCitedText(text: string) {
+  return text.split(/(\[\[evidence:[A-Za-z0-9._:-]+\]\])/g).map((part, index) => {
+    const citation = /^\[\[evidence:([A-Za-z0-9._:-]+)\]\]$/.exec(part);
+    return citation ? <a href={`#evidence-${encodeURIComponent(citation[1])}`} key={`${citation[1]}-${index}`}>[{citation[1]}]</a> : part;
+  });
 }
 
 // timestamps use a consistent readable format while preserving unknown values
@@ -477,7 +484,7 @@ export default function HomePage() {
                 {answer ? (
                   <div className="answer-card" aria-live="polite">
                     <div className="answer-heading"><span className="answer-mark">↳</span><strong>Investigation response</strong><span>{answer.toolCalls?.length ?? 0} tool calls</span></div>
-                    <p className="answer-text">{answer.answer}</p>
+                    <p className="answer-text">{renderCitedText(answer.answer)}</p>
                     {answer.citations?.length ? (
                       <div className="citation-list" aria-label="Evidence citations">
                         <span className="sub-label">CITED EVIDENCE</span>
@@ -515,6 +522,12 @@ export default function HomePage() {
                       }
                       setAnswer(result);
                       setQuestion("");
+                      try {
+                        const updated = await requestJson<IncidentDetails>(`/api/incidents/${encodeURIComponent(selectedId)}`);
+                        setDetail((current) => current?.incident.id === selectedId ? updated : current);
+                      } catch {
+                        setInvestigationError("The investigation completed, but the incident could not be refreshed. Retry the incident view to see any proposed action.");
+                      }
                     } catch (error) {
                       if (error instanceof Error && "status" in error && error.status === 401) {
                         setAuthRequired(true);
@@ -573,11 +586,9 @@ export default function HomePage() {
               <div><p className="eyebrow">Human review</p><h2 id="proposals-title">Proposed actions</h2></div>
               <span className="review-icon" aria-hidden="true">✓</span>
             </div>
-            {detail && (detail.proposals.length > 0 || answer?.proposal) ? (
+            {detail && detail.proposals.length > 0 ? (
               <div className="proposal-stack">
-                {[...detail.proposals, ...(answer?.proposal ? [answer.proposal] : [])]
-                  .filter((proposal, index, all) => all.findIndex((entry) => entry.id === proposal.id) === index)
-                  .map((proposal) => {
+                {detail.proposals.map((proposal) => {
                     const isDecided = ["approved", "rejected"].includes(proposal.status.toLowerCase());
                     return (
                       <article className="proposal-card" key={proposal.id}>
@@ -616,11 +627,9 @@ export default function HomePage() {
                                   saved = true;
                                   const decidedProposal = decisionResult.proposal;
                                   setDetail(detail ? { ...detail, proposals: mergeProposal(detail.proposals, decidedProposal) } : detail);
-                                  setAnswer(answer?.proposal?.id === proposal.id ? { ...answer, proposal: decidedProposal } : answer);
                                   const updated = await requestJson<IncidentDetails>(`/api/incidents/${encodeURIComponent(selectedId)}`);
                                   const refreshedProposal = updated.proposals.find((entry) => entry.id === proposal.id) || decidedProposal;
                                   setDetail({ ...updated, proposals: mergeProposal(updated.proposals, refreshedProposal) });
-                                  setAnswer(answer?.proposal?.id === proposal.id ? { ...answer, proposal: refreshedProposal } : answer);
                                   setDecisionNotice("Approval recorded and audit history refreshed.");
                                 } catch (error) {
                                   const message = error instanceof Error ? error.message : "Unable to update this proposal.";
@@ -652,11 +661,9 @@ export default function HomePage() {
                                   saved = true;
                                   const decidedProposal = decisionResult.proposal;
                                   setDetail(detail ? { ...detail, proposals: mergeProposal(detail.proposals, decidedProposal) } : detail);
-                                  setAnswer(answer?.proposal?.id === proposal.id ? { ...answer, proposal: decidedProposal } : answer);
                                   const updated = await requestJson<IncidentDetails>(`/api/incidents/${encodeURIComponent(selectedId)}`);
                                   const refreshedProposal = updated.proposals.find((entry) => entry.id === proposal.id) || decidedProposal;
                                   setDetail({ ...updated, proposals: mergeProposal(updated.proposals, refreshedProposal) });
-                                  setAnswer(answer?.proposal?.id === proposal.id ? { ...answer, proposal: refreshedProposal } : answer);
                                   setDecisionNotice("Rejection recorded and audit history refreshed.");
                                 } catch (error) {
                                   const message = error instanceof Error ? error.message : "Unable to update this proposal.";
