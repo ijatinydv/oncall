@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" role="img" aria-labelledby="diagram-title diagram-description">
+  <title id="diagram-title">Oncall PS11 architecture and trust boundaries</title>
+  <desc id="diagram-description">An operator uses an authenticated browser and Next.js server. The OpenAI Agents SDK separately calls an OpenAI model and the private GraftCode Gateway MCP endpoint. The Gateway and Next.js use the shared domain to access PostgreSQL. Human approval travels through Next.js, not the Gateway, and records only a simulated action and audit event.</desc>
+  <defs>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#276348"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9a6a1f"/></marker>
+    <marker id="arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#52665b"/></marker>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .title { fill: #172c22; font-size: 27px; font-weight: 700; letter-spacing: -.35px; }
+      .subtitle { fill: #53645a; font-size: 16px; }
+      .eyebrow { fill: #64766b; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+      .card { fill: #fff; stroke: #d8e2da; stroke-width: 1.5; }
+      .card-title { fill: #1d3528; font-size: 19px; font-weight: 700; }
+      .body { fill: #3e5146; font-size: 16px; }
+      .small { fill: #596c60; font-size: 14px; }
+      .flow { fill: #42584b; font-size: 13px; font-weight: 700; }
+      .edge { fill: none; stroke: #276348; stroke-width: 2.5; marker-start: url(#arrow-green); marker-end: url(#arrow-green); }
+      .edge-one { fill: none; stroke: #276348; stroke-width: 2.5; marker-end: url(#arrow-green); }
+      .edge-amber { fill: none; stroke: #9a6a1f; stroke-width: 2.5; marker-end: url(#arrow-amber); }
+      .edge-ink { fill: none; stroke: #52665b; stroke-width: 2.5; marker-end: url(#arrow-ink); }
+      .edge-both-ink { fill: none; stroke: #52665b; stroke-width: 2.5; marker-start: url(#arrow-ink); marker-end: url(#arrow-ink); }
+      .label { fill: #fff; stroke: #d8e2da; stroke-width: 1; }
+      .label-amber { fill: #fffaf0; stroke: #ead8b8; stroke-width: 1; }
+      .label-text { fill: #42584b; font-size: 13px; font-weight: 700; }
+      .label-amber-text { fill: #845a1b; font-size: 13px; font-weight: 700; }
+      .step-circle { fill: #fff; stroke: #d8e2da; stroke-width: 1.5; }
+      .step-circle-amber { fill: #fffaf0; stroke: #ead8b8; stroke-width: 1.5; }
+      .step-number { fill: #345541; font-size: 13px; font-weight: 700; text-anchor: middle; }
+      .step-number-amber { fill: #845a1b; font-size: 13px; font-weight: 700; text-anchor: middle; }
+    </style>
+  </defs>
+
+  <rect width="1000" height="760" fill="#f5f7f4"/>
+  <text x="34" y="46" class="title">Oncall PS11 | Architecture &amp; trust boundaries</text>
+  <text x="34" y="76" class="subtitle">Evidence-led investigation. A human reviews every simulated action.</text>
+  <rect x="743" y="28" width="232" height="32" rx="16" fill="#e8f1ea" stroke="#c9dccd"/>
+  <circle cx="760" cy="44" r="4" fill="#276348"/>
+  <text x="772" y="48" fill="#28553d" font-size="11" font-weight="700" letter-spacing=".45">PRIVATE MCP · SYNTHETIC DATA</text>
+
+  <path d="M 230 239 H 285" class="edge"/>
+  <path d="M 230 365 H 285" class="edge-amber"/>
+  <path d="M 655 279 H 696 V 211 H 730" class="edge"/>
+  <path d="M 655 370 H 730" class="edge"/>
+  <path d="M 438 485 V 560" class="edge-one"/>
+  <path d="M 596 485 V 560" class="edge-amber"/>
+  <path d="M 850 510 V 538 H 617 V 560" class="edge-one"/>
+  <path d="M 630 618 H 700" class="edge-both-ink"/>
+
+  <rect x="35" y="165" width="195" height="250" rx="16" class="card"/>
+  <rect x="35" y="165" width="195" height="6" rx="3" fill="#8db79b"/>
+  <text x="54" y="201" class="eyebrow">OPERATOR</text>
+  <text x="54" y="231" class="card-title">Browser</text>
+  <text x="54" y="269" class="body">Review evidence,</text>
+  <text x="54" y="292" class="body">drafts and audit</text>
+  <line x1="54" y1="313" x2="211" y2="313" stroke="#e2e9e3"/>
+  <text x="54" y="342" class="small">Signed session</text>
+  <text x="54" y="388" class="small">Human decides</text>
+
+  <rect x="285" y="130" width="390" height="355" rx="17" class="card"/>
+  <rect x="285" y="130" width="390" height="6" rx="3" fill="#276348"/>
+  <text x="310" y="169" class="eyebrow">APPLICATION SERVER</text>
+  <text x="310" y="199" class="card-title">Next.js</text>
+  <text x="310" y="224" class="body">Authenticated API + incident room</text>
+  <rect x="307" y="245" width="346" height="215" rx="13" fill="#edf5ef" stroke="#c8dccd" stroke-width="1.5"/>
+  <text x="327" y="279" class="eyebrow">INVESTIGATION WORKER</text>
+  <text x="327" y="310" class="card-title">OpenAI Agents SDK</text>
+  <text x="327" y="339" class="body">Server-side MCP client</text>
+  <line x1="327" y1="356" x2="633" y2="356" stroke="#d1e2d5"/>
+  <text x="327" y="386" class="small">Incident-scoped evidence</text>
+  <text x="327" y="410" class="small">Checked citations · draft only</text>
+  <rect x="327" y="425" width="139" height="25" rx="12" fill="#fff" stroke="#d8e5da"/>
+  <text x="339" y="443" class="small">2  Model calls</text>
+  <rect x="475" y="425" width="157" height="25" rx="12" fill="#fff" stroke="#d8e5da"/>
+  <text x="487" y="443" class="small">3  MCP tool calls</text>
+
+  <rect x="730" y="145" width="235" height="125" rx="16" class="card"/>
+  <rect x="730" y="145" width="6" height="125" rx="3" fill="#83928a"/>
+  <text x="751" y="178" class="eyebrow">MODEL PROVIDER</text>
+  <text x="751" y="207" class="card-title">OpenAI model</text>
+  <text x="751" y="235" class="small">Answer + citations</text>
+  <text x="751" y="256" class="small">No direct MCP link</text>
+
+  <rect x="730" y="320" width="235" height="190" rx="16" class="card"/>
+  <rect x="730" y="320" width="6" height="190" rx="3" fill="#276348"/>
+  <text x="751" y="353" class="eyebrow">GRAFTCODE GATEWAY</text>
+  <text x="751" y="382" class="card-title">Private MCP · /mcp</text>
+  <text x="751" y="414" class="body">Allowlisted static methods</text>
+  <text x="751" y="441" class="small">Reads + validated drafts</text>
+  <line x1="751" y1="457" x2="944" y2="457" stroke="#e2e9e3"/>
+  <text x="751" y="484" class="small">No approval or reset</text>
+
+  <rect x="300" y="560" width="330" height="116" rx="15" fill="#f0f5f1" stroke="#cbdacf" stroke-width="1.5"/>
+  <text x="321" y="589" class="eyebrow">SHARED DOMAIN</text>
+  <text x="321" y="618" class="card-title">@oncall/domain</text>
+  <text x="321" y="648" class="small">Validates drafts · records decisions</text>
+  <text x="321" y="668" class="small">Atomic audit trail</text>
+
+  <rect x="700" y="560" width="265" height="116" rx="15" class="card"/>
+  <text x="721" y="589" class="eyebrow">SHARED STORAGE</text>
+  <text x="721" y="618" class="card-title">PostgreSQL</text>
+  <text x="721" y="645" class="small">Incidents · evidence · runbooks</text>
+  <text x="721" y="665" class="small">Proposals · audit · action records</text>
+
+  <circle cx="258" cy="239" r="12" class="step-circle"/>
+  <text x="258" y="244" class="step-number">1</text>
+  <circle cx="258" cy="365" r="12" class="step-circle-amber"/>
+  <text x="258" y="370" class="step-number-amber">4</text>
+  <circle cx="703" cy="211" r="12" class="step-circle"/>
+  <text x="703" y="216" class="step-number">2</text>
+  <circle cx="703" cy="370" r="12" class="step-circle"/>
+  <text x="703" y="375" class="step-number">3</text>
+  <rect x="407" y="514" width="62" height="23" rx="11" class="label"/>
+  <text x="418" y="530" class="label-text">Reads</text>
+  <rect x="555" y="514" width="76" height="23" rx="11" class="label-amber"/>
+  <text x="565" y="530" class="label-amber-text">Decision</text>
+  <circle cx="665" cy="618" r="12" class="step-circle"/>
+  <text x="665" y="623" class="step-number">5</text>
+
+  <rect x="35" y="705" width="930" height="35" rx="10" fill="#eaf1eb"/>
+  <text x="53" y="728" fill="#345541" font-size="15" font-weight="700">Safety boundary</text>
+  <text x="220" y="728" fill="#53665a" font-size="15">Approval records a simulated action only; no production infrastructure changes.</text>
+</svg>
