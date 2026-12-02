@@ -1,0 +1,3 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,124053,t=>{t.v(s=>Promise.all(["static/chunks/1if0zl6tugspw.js","static/chunks/143fazyzcj36q.js","static/chunks/06bhfztbc5a37.js"].map(s=>t.l(s))).then(()=>s(503197)))},8324,t=>{"use strict";let s=null,c=async()=>(s||(s=t.A(124053)),s);t.s(["loadHypertube",0,c],8324)}]);
+
+//# sourceMappingURL=2pt8jki_d2-bk.js.map
